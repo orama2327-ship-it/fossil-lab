@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>مختبر تكوّن الأحافير</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+/* layout: header, step rail, bench + instruction panel, then observations, questions, ice experiment */
+:root{--bg:#fbf3df;--card:#fffdf7;--fg:#2b2414;--mute:#6f6248;--line:#e6d7b0;--blue:#0a77b5;--red:#c3272b;--amber:#e5a823;--bench:#cfe3c4;--on:#fff;--f:'Tajawal',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b170f;--card:#262017;--fg:#f3ead4;--mute:#bcae8e;--line:#463b25;--blue:#4cb4ea;--red:#ff7b74;--amber:#e5a823;--bench:#34452f;--on:#10202b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1b170f;--card:#262017;--fg:#f3ead4;--mute:#bcae8e;--line:#463b25;--blue:#4cb4ea;--red:#ff7b74;--amber:#e5a823;--bench:#34452f;--on:#10202b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:500 16px/1.8 var(--f)}
+main{max-width:960px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));direction:rtl;display:grid;gap:18px}
+h1{margin:0;font-size:1.9rem;font-weight:800;line-height:1.4}h2{margin:0 0 8px;color:var(--blue);font-size:1.25rem}
+p{margin:6px 0}.sub{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.rail{display:flex;gap:6px}.rail span{flex:1;text-align:center;border-bottom:5px solid var(--line);font-weight:700;color:var(--mute)}
+.rail .done{border-color:var(--amber);color:var(--fg)}.rail .now{border-color:var(--blue);color:var(--blue)}
+.lab{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:700px){.lab{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:var(--bench);border-radius:12px;display:block}
+svg text{font:700 15px var(--f);fill:var(--fg);text-anchor:middle}
+.k{color:var(--red);font-weight:800}
+button{font:700 1rem var(--f);border:0;border-radius:10px;background:var(--blue);color:var(--on);padding:10px 18px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.4;cursor:default}button.alt{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+progress,input[type=range]{width:100%;accent-color:var(--amber)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:right}
+.q{border-top:1px solid var(--line);padding:12px 0}
+textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.ans{border:2px solid var(--amber);border-radius:10px;padding:8px 12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main dir="rtl" lang="ar">
+<header><h1>كيف تتكوّن الأحافير؟</h1>
+<p><b>الهدف:</b> معرفة كيف أصبحت المخلوقات الحية التي عاشت في الماضي أحافير.</p>
+<p class="sub">أحتاج إلى: ملعقة بلاستيكية، منشفة ورقية، صمغ، شريحتي تفاح.</p></header>
+<div class="rail" id="rail"><span>١</span><span>٢</span><span>٣</span><span>٤</span></div>
+<div class="lab">
+<svg id="bench" viewBox="0 0 520 340" role="img" aria-label="طاولة المختبر"></svg>
+<section aria-live="polite"><h2 id="st"></h2><p id="tx"></p><progress id="pg" max="100" value="0" hidden></progress><p id="msg" class="sub"></p>
+<div class="row"><button id="act"></button><button id="reset" class="alt">إعادة التجربة</button></div></section>
+</div>
+<section id="obs" hidden><h2>٤ أراقب وأسجّل ملاحظاتي</h2>
+<p>حرّك شريط الوقت لمراقبة الشريحتين طوال اليوم، ثم سجّل الملاحظة.</p>
+<label for="time">الوقت: <b id="tl"></b></label><input id="time" type="range" min="0" max="4" value="0" dir="rtl">
+<div class="row"><button id="rec">أسجّل الملاحظة</button></div>
+<div class="tw"><table><thead><tr><th>الوقت</th><th>الشريحة المغطاة بالصمغ</th><th>الشريحة المكشوفة</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section><h2>أستخلص النتائج</h2><p class="sub">اكتب إجابتك أولًا، ثم قارنها بالإجابة.</p><div id="qs"></div></section>
+<section><h2>أستكشف أكثر</h2>
+<p><span class="k">أجرّب.</span> هل يمكن أن يتحول المخلوق الحي إلى أحفورة في الجليد؟ أضع خطة للتحقق من ذلك، وأجرّبها.</p>
+<p><b>الخطة:</b></p>
+<ol><li>أحضّر شريحتي تفاح متماثلتين.</li><li>أضع الأولى في وعاء ماء وأجمّدها في المُجمّد.</li><li>أترك الثانية مكشوفة في الغرفة.</li><li>أقارن بينهما بعد عدة أيام.</li></ol>
+<label for="day">عدد الأيام: <b id="dl">0</b></label><input id="day" type="range" min="0" max="7" value="0" dir="rtl">
+<svg id="ice" viewBox="0 0 520 190" role="img" aria-label="مقارنة الجليد بالغرفة" style="max-width:640px;margin:auto"></svg>
+<p id="im"></p>
+<div class="ans"><b>الاستنتاج:</b> نعم. الجليد يحفظ جسم المخلوق الحي لأن البرودة الشديدة توقف تقريبًا نشاط البكتيريا والفطريات التي تحلله. ومن أمثلة ذلك حيوانات الماموث التي وُجدت محفوظة في جليد سيبيريا. وإذا ذاب الجليد يبدأ الجسم بالتحلل.</div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')';
+function slice(x,y,age,s=1){const c=mix([252,240,196],[150,98,45],age),k=s*(1-.18*age);
+ return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-42 0Q0 -52 42 0Q0 16 -42 0Z" fill="${c}"/><path d="M-42 0Q0 -52 42 0" fill="none" stroke="${mix([185,32,40],[105,42,30],age)}" stroke-width="7" stroke-linecap="round"/><ellipse cx="-6" cy="-9" rx="3" ry="5" fill="#4a2a12"/><ellipse cx="8" cy="-9" rx="3" ry="5" fill="#4a2a12"/>${age>.55?'<path d="M-26 -4l12 -6M16 -2l10 -10M-4 4l6 -5" stroke="#6b431f" stroke-width="2" fill="none"/>':''}</g>`}
+let S={},raf,hold;
+const fresh=()=>({step:1,phase:'hold',a:0,b:0,t:0,placed:false});
+function draw(){const s=S,onTowel=s.step>3||s.phase==='second',x=onTowel?190:250,y=onTowel?240:(s.phase==='hold'?260:170);
+ let h=`<g><rect x="60" y="205" width="400" height="105" rx="8" fill="#f7f7f2" stroke="#bbb"/><path d="M75 225H445M75 290H445" stroke="#ddd" stroke-dasharray="4 6"/></g><text x="260" y="332">منشفة ورقية</text>`;
+ h+=`<g transform="translate(${x} ${y})"><ellipse rx="78" ry="34" fill="#2d9fd8"/><ellipse rx="68" ry="27" fill="#5bbbe8"/><path d="M-72 4L-170 22" stroke="#2d9fd8" stroke-width="16" stroke-linecap="round"/>`;
+ if(s.a)h+=`<ellipse rx="${64*s.a/100}" ry="${24*s.a/100}" fill="#fff" opacity=".85"/>`;
+ if(s.placed)h+=slice(0,6,0)+`<ellipse cy="-4" rx="${66*s.b/100}" ry="${34*s.b/100}" fill="#fdfcf4" opacity="${.62*s.b/100}" stroke="#fff"/>`;
+ h+='</g>';
+ if(s.pour)h+=`<g transform="translate(${x} ${y-135})"><rect x="-24" y="-30" width="48" height="70" rx="12" fill="#fafafa" stroke="#aaa"/><path d="M-9 40L0 66L9 40Z" fill="#1f7fd0"/><path d="M0 66V128" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`;
+ if(s.step===4)h+=slice(370,250,s.t/4)+`<text x="370" y="195">مكشوفة</text><text x="190" y="190">مغطاة بالصمغ</text>`;
+ $('bench').innerHTML=h}
+const info={
+ hold:['١ أعمل نموذجًا','أحمل الملعقة فوق المنشفة الورقية.','أحمل الملعقة'],
+ glue:['١ أعمل نموذجًا','أضع كمية من الصمغ في الملعقة. اضغط مع الاستمرار على الزر.','اضغط مطولًا لصب الصمغ'],
+ wait:['١ أعمل نموذجًا','أترك الصمغ ١٠ دقائق. هذا يمثل نموذجًا للمادة الصمغية الشجرية.','أبدأ المؤقت (مسرّع)'],
+ apple:['٢ أعمل نموذجًا','أضع شريحة من التفاح في الصمغ. هذا يمثل المخلوق الحي وقد التصق بصمغ الأشجار.','أضع شريحة التفاح'],
+ cover:['٢ أعمل نموذجًا','أضع ببطء صمغًا أكثر حتى أغطي شريحة التفاح تمامًا.','اضغط مطولًا لتغطية الشريحة'],
+ first:['٣ أتعامل مع المتغيرات','أضع الملعقة على المنشفة الورقية.','أضع الملعقة على المنشفة'],
+ second:['٣ أتعامل مع المتغيرات','أضع بجانبها شريحة التفاح الأخرى.','أضع الشريحة الأخرى'],
+ watch:['٤ أراقب','أراقب شريحتي التفاح من وقت إلى آخر طوال اليوم، وأسجل ملاحظاتي في الجدول أدناه.','انتقل إلى جدول الملاحظات']};
+function ui(){const [a,b,c]=info[S.phase];$('st').textContent=a;$('tx').textContent=b;$('act').textContent=c;$('act').disabled=false;
+ [...$('rail').children].forEach((e,i)=>e.className=i+1<S.step?'done':i+1===S.step?'now':'');
+ $('pg').hidden=!['glue','wait','cover'].includes(S.phase);$('pg').value=0;$('msg').textContent='';$('obs').hidden=S.step<4;draw()}
+function go(p,step){S.phase=p;if(step)S.step=step;S.pour=false;ui()}
+function stop(){clearInterval(hold);hold=null;if(S.pour){S.pour=false;draw()}}
+function pour(){if(hold||!['glue','cover'].includes(S.phase))return;hold=setInterval(()=>{S.pour=true;const k=S.phase==='glue'?'a':'b';S[k]=Math.min(100,S[k]+2);$('pg').value=S[k];$('msg').textContent=AR(S[k])+'٪';draw();
+ if(S[k]===100){stop();k==='a'?go('wait'):go('first',3)}},60)}
+const act=$('act');
+act.onpointerdown=e=>{if(['glue','cover'].includes(S.phase)){e.preventDefault();act.setPointerCapture(e.pointerId);pour()}};
+act.onpointerup=act.onpointercancel=act.onlostpointercapture=act.onblur=stop;
+act.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&['glue','cover'].includes(S.phase)){e.preventDefault();pour()}};act.onkeyup=stop;
+act.oncontextmenu=e=>e.preventDefault();
+act.onclick=()=>{switch(S.phase){
+ case 'hold':go('glue');break;
+ case 'wait':{act.disabled=true;let m=0;raf=setInterval(()=>{m++;$('pg').value=m*10;$('msg').textContent='مرّت '+AR(m)+' من ١٠ دقائق';if(m===10){clearInterval(raf);go('apple',2)}},400);break}
+ case 'apple':S.placed=true;go('cover');break;
+ case 'first':go('second');break;
+ case 'second':go('watch',4);break;
+ case 'watch':$('obs').scrollIntoView({behavior:'smooth'})}};
+const T=['البداية','بعد ساعة','بعد ساعتين','بعد ٤ ساعات','آخر اليوم'];
+const O=[['لونها فاتح ورطبة','لونها فاتح ورطبة'],['لم تتغير','بدأ لونها يميل إلى البني'],['محافظة على شكلها ولونها','ازداد اللون البني وبدأت تجف'],['محافظة على شكلها، والصمغ يجف حولها','بنية وجافة وبدأت تنكمش'],['بقيت محفوظة تقريبًا داخل الصمغ المتصلب','بنية داكنة، جافة ومنكمشة ومجعدة']];
+let R=new Set();
+function table(){$('tb').innerHTML=[...R].sort().map(i=>`<tr><td>${T[i]}</td><td>${O[i][0]}</td><td>${O[i][1]}</td></tr>`).join('')||'<tr><td colspan="3">لم تُسجَّل ملاحظات بعد.</td></tr>'}
+$('time').oninput=e=>{S.t=+e.target.value;$('tl').textContent=T[S.t];draw()};
+$('rec').onclick=()=>{R.add(S.t);table()};
+$('reset').onclick=()=>{clearInterval(raf);stop();S=fresh();R.clear();$('time').value=0;$('tl').textContent=T[0];table();ui()};
+const Q=[['٥ أفسّر البيانات.','ما الفروق التي لاحظتها بين شريحتي التفاح؟','الشريحة المغطاة بالصمغ بقيت محافظة على شكلها ولونها تقريبًا، أما الشريحة المكشوفة فتحوّل لونها إلى البني، وجفّت وانكمشت.'],
+['٦ أستنتج.','ما السبب في الفروق التي لاحظتها؟','الصمغ عزل الشريحة عن الهواء، فقلّل جفافها وتغيّر لونها وحماها من الكائنات المحلِّلة. أما المكشوفة فتعرّضت للهواء (الأكسجين) فتأكسدت وفقدت ماءها.'],
+['٧ أستنتج.','كيف تكوّنت بعض الأحافير؟','التصقت مخلوقات حية صغيرة، مثل الحشرات، بالمادة الصمغية التي تفرزها الأشجار، ثم غطتها تمامًا. ومع مرور ملايين السنين تصلّبت هذه المادة وأصبحت كهرمانًا حفظ المخلوق داخله.']];
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><label for="q${i}"><span class="k">${q[0]}</span> ${q[1]}</label><textarea id="q${i}" rows="2" placeholder="إجابتي"></textarea><div class="row"><button class="alt" data-i="${i}" aria-expanded="false">أظهر الإجابة</button></div><div class="ans" id="a${i}" hidden>${q[2]}</div></div>`).join('');
+$('qs').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const a=$('a'+i);a.hidden=!a.hidden;e.target.textContent=a.hidden?'أظهر الإجابة':'أخفِ الإجابة';e.target.setAttribute('aria-expanded',!a.hidden)};
+function ice(){const d=+$('day').value;$('dl').textContent=AR(d);
+ $('ice').innerHTML=`<rect x="300" y="30" width="170" height="115" rx="14" fill="#bfe6f7" stroke="#6cb8dc" stroke-width="3"/>${slice(385,100,d*.02,1.3)}<path d="M312 45l30 -6M440 130l20 -14" stroke="#fff" stroke-width="5"/><text x="385" y="175">في الجليد</text>${slice(135,100,Math.min(1,d/4),1.3)}<text x="135" y="175">في الغرفة</text>`;
+ $('im').textContent=d===0?'الشريحتان متماثلتان في البداية.':d<3?'المكشوفة بدأت تتغير، والمجمدة كما هي تقريبًا.':'المكشوفة تغيّرت كثيرًا وبدأت تتلف، والمجمدة بقيت محفوظة.'}
+$('day').oninput=ice;
+$('reset').onclick();ice();
+</script>
+</body>
+</html>
